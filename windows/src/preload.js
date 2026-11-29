@@ -22,4 +22,18 @@ contextBridge.exposeInMainWorld('driftcast', {
   forget: () => ipcRenderer.send('forget'),
   fullscreen: (on) => ipcRenderer.send('fullscreen', on),
   help: () => ipcRenderer.send('open-help'),
+  minimize: () => ipcRenderer.send('minimize'),
+  platform: process.platform,
+  // cast this PC
+  devices: () => ipcRenderer.invoke('devices'),
+  onDevices: (fn) => on('devices', fn),
+  onCastNote: (fn) => on('cast-note', fn),
+  castSources: () => ipcRenderer.invoke('cast-sources'),
+  castPrepare: (p) => ipcRenderer.invoke('cast-prepare', p),
+  castConnect: (t) => ipcRenderer.invoke('cast-connect', t),
+  castFrame: (f) => ipcRenderer.send('cast-frame', f),
+  castPcm: (d) => ipcRenderer.send('cast-pcm', d),
+  castStop: (message) => ipcRenderer.send('cast-stop', message),
+  onCastKey: (fn) => on('cast-key', fn),
+  onCastEnded: (fn) => on('cast-ended', fn),
 });

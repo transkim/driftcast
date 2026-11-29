@@ -3,11 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'">
-  <title>Driftcast Receiver</title>
+  <title>Driftcast</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main id="idle">
+  <div id="home">
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-receive" class="on">Receive</button>
+    <button role="tab" id="tab-cast">Cast this PC</button>
+  </nav>
+  <main id="idle" class="panel">
     <img src="icon.png" alt="" class="logo">
     <p class="status" id="status">Ready to receive</p>
     <h1 id="name" title="Click to rename" tabindex="0"></h1>
@@ -18,8 +23,51 @@
       <button id="forget">Forget trusted phones</button>
       <button id="help">Help</button>
     </div>
-    <p class="tip">If the phone can't find this laptop, allow <b>Driftcast Receiver</b> in Windows Firewall and make sure both are on the same Wi-Fi.</p>
+    <p class="tip">If the phone can't find this laptop, allow <b>Driftcast</b> in Windows Firewall and make sure both are on the same Wi-Fi.</p>
   </main>
+
+  <main id="cast" class="panel" hidden>
+    <h2 class="step">1. What to show</h2>
+    <div class="sources" id="sources"></div>
+    <h2 class="step">2. Where to show it</h2>
+    <div class="devices" id="devices"></div>
+    <p class="empty" id="no-devices">Looking for screens… Open <b>Driftcast</b> on the TV (it waits on <b>Receive</b>).</p>
+    <div class="manual">
+      <input id="manual-addr" placeholder="Or type the TV's address, like 192.168.1.20" spellcheck="false">
+      <button id="manual-go">Cast</button>
+    </div>
+    <div class="options">
+      <label>Quality
+        <select id="quality">
+          <option value="sharp">Sharp 1080p</option>
+          <option value="smooth">Smooth 720p</option>
+        </select>
+      </label>
+      <label id="sound-row">Sound plays on
+        <select id="sound">
+          <option value="tv">The TV (this PC goes quiet)</option>
+          <option value="both">Both</option>
+          <option value="pc">This PC only (picture only)</option>
+        </select>
+      </label>
+    </div>
+    <p class="note" id="cast-note"></p>
+    <p class="tip">TV without Driftcast? Windows can mirror to Miracast TVs by itself: press <b>Windows + K</b>.
+      For Chromecast or Google TV, use <b>Cast…</b> in the Chrome or Edge menu.</p>
+  </main>
+  </div>
+
+  <section id="casting" hidden>
+    <img src="icon.png" alt="" class="logo">
+    <p class="status" id="cast-state">Connecting…</p>
+    <h1 id="cast-to"></h1>
+    <p class="how" id="cast-detail"></p>
+    <div class="buttons">
+      <button id="cast-stop" class="primary">Stop casting</button>
+      <button id="cast-min">Minimize</button>
+    </div>
+    <p class="tip">Casting keeps going while this window is minimized.</p>
+  </section>
 
   <section id="watch" hidden>
     <canvas id="screen"></canvas>
@@ -35,7 +83,7 @@
   <div class="modal" id="ask" hidden>
     <div class="card">
       <h2 id="ask-title"></h2>
-      <p>Show this phone's screen here?</p>
+      <p id="ask-what">Show this phone's screen here?</p>
       <div class="buttons">
         <button id="allow" class="primary">Allow</button>
         <button id="always">Always allow</button>
@@ -55,6 +103,8 @@
     </div>
   </div>
 
+  <script src="sizes.js"></script>
   <script src="app.js"></script>
+  <script src="cast.js"></script>
 </body>
 </html>

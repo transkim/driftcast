@@ -37,8 +37,9 @@ $('help').addEventListener('click', () => dc.help());
 
 // ---------------- allow / deny ----------------
 let askId = null;
-dc.onAsk(({ reqId, name }) => {
+dc.onAsk(({ reqId, name, kind }) => {
   askId = reqId;
+  $('ask-what').textContent = kind === 'pc' ? "Show this computer's screen here?" : "Show this phone's screen here?";
   $('ask-title').textContent = name + ' wants to cast';
   $('ask').hidden = false;
   $('allow').focus();
@@ -61,7 +62,7 @@ const stats = (window.dcStats = { configs: 0, received: 0, decoded: 0, dropped: 
 
 dc.onStart(({ name }) => {
   $('from').textContent = 'Showing ' + name;
-  $('idle').hidden = true;
+  $('home').hidden = true;
   $('watch').hidden = false;
   $('watch').classList.remove('has-video');
   frames = 0;
@@ -74,7 +75,7 @@ dc.onEnded(() => {
   config = null;
   stopAudio();
   $('watch').hidden = true;
-  $('idle').hidden = false;
+  $('home').hidden = false;
   $('status').textContent = 'Ready to receive';
   dc.fullscreen(false);
 });

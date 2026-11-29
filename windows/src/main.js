@@ -1,5 +1,5 @@
 'use strict';
-// Driftcast Receiver for Windows: announces itself on the Wi-Fi and shows a phone's screen.
+// Driftcast for Windows: shows a phone's screen here (Receive) and casts this PC to a TV (Cast this PC).
 const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -8,9 +8,12 @@ const net = require('net');
 const dgram = require('dgram');
 const crypto = require('crypto');
 const P = require('./protocol');
+const sender = require('./sender');
 
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
+// keep the settings folder of the old "Driftcast Receiver" name (trusted phones, id)
+app.setPath('userData', process.env.DRIFTCAST_PROFILE || path.join(app.getPath('appData'), 'Driftcast Receiver'));
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win = null;
@@ -100,7 +103,7 @@ function startServer() {
   attempt(0);
 }
 
-function ask(name) {
+function ask(name, kind) {
   return new Promise((resolve) => {
     const reqId = crypto.randomUUID();
     const timer = setTimeout(() => { pendingAsks.delete(reqId); send('ask-cancel', reqId); resolve(0); }, 60000);
@@ -111,7 +114,7 @@ function ask(name) {
       win.focus();
       win.flashFrame(true);
     }
-    send('ask', { reqId, name });
+    send('ask', { reqId, name, kind });
   });
 }
 
@@ -156,7 +159,7 @@ function onConnection(socket) {
       let answer = settings.trusted.includes(id) ? 1 : 0;
       if (!answer) {
         socket.setTimeout(0);
-        answer = await ask(name);
+        answer = await ask(name, String(hello.kind || 'phone'));
       }
       if (!answer || session !== mine || socket.destroyed) {
         if (session === mine) session = null;
@@ -238,6 +241,7 @@ ipcMain.on('rename', (_e, name) => {
 ipcMain.on('forget', () => { settings.trusted = []; saveSettings(); send('info', info()); });
 ipcMain.on('fullscreen', (_e, on) => { if (win) win.setFullScreen(on === undefined ? !win.isFullScreen() : !!on); });
 ipcMain.on('open-help', () => shell.openExternal('https://github.com/transkim/driftcast#readme'));
+ipcMain.on('minimize', () => { if (win) win.minimize(); });
 
 function createWindow() {
   win = new BrowserWindow({
@@ -246,7 +250,7 @@ function createWindow() {
     minWidth: 480,
     minHeight: 320,
     backgroundColor: '#0E1430',
-    title: 'Driftcast Receiver',
+    title: 'Driftcast',
     icon: path.join(__dirname, '..', 'ui', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
@@ -254,6 +258,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      backgroundThrottling: false, // keep casting while the window is minimized
     },
   });
   Menu.setApplicationMenu(null);
@@ -268,8 +273,11 @@ app.whenReady().then(() => {
   loadSettings();
   createWindow();
   startServer();
+  sender.init({ send, settings: () => settings, version: app.getVersion(), window: () => win });
 });
 app.on('window-all-closed', () => {
+  sender.endCast(null);
+  sender.stopDiscovery();
   stopBeacon();
   if (server) server.close();
   app.quit();

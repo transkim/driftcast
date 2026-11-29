@@ -43,6 +43,7 @@ jobs:
         with:
           name: Driftcast-Android-apk
           path: Driftcast.apk
+          retention-days: 3
 
   windows:
     needs: test
@@ -60,9 +61,15 @@ jobs:
       # Electron and NSIS downloads from GitHub sometimes time out (504): retry
       - run: for i in 1 2 3 4; do npm ci && exit 0; sleep 30; done; exit 1
         shell: bash
-      - run: for i in 1 2 3; do npx electron-builder --win nsis --x64 --publish never && exit 0; sleep 30; done; exit 1
+      - run: for i in 1 2 3; do npx electron-builder --win nsis zip --x64 --publish never && exit 0; sleep 30; done; exit 1
         shell: bash
       - uses: actions/upload-artifact@v4
         with:
-          name: Driftcast-Receiver-Windows-installer
+          name: Driftcast-Windows-installer
           path: windows/dist/*.exe
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Driftcast-Windows-portable
+          path: windows/dist/*.zip
+          retention-days: 3

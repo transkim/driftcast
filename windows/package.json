@@ -1,15 +1,15 @@
 {
-  "name": "driftcast-receiver",
-  "productName": "Driftcast Receiver",
-  "version": "0.1.0",
-  "description": "Shows an Android phone's screen and sound on this PC over Wi-Fi",
+  "name": "driftcast-windows",
+  "productName": "Driftcast",
+  "version": "0.4.0",
+  "description": "Casts this PC to a TV, and shows a phone's screen on this PC, over Wi-Fi",
   "main": "src/main.js",
   "author": "Hajj Abdul Hakim",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/protocol.test.js",
-    "dist": "electron-builder --win nsis --x64 --publish never"
+    "test": "node --test test/protocol.test.js test/sizes.test.js",
+    "dist": "electron-builder --win nsis zip --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^38.2.0",
@@ -17,20 +17,21 @@
   },
   "build": {
     "appId": "app.driftcast.receiver",
-    "productName": "Driftcast Receiver",
+    "productName": "Driftcast",
     "files": ["src/**/*", "ui/**/*", "package.json"],
     "directories": { "buildResources": "build", "output": "dist" },
     "win": {
-      "target": ["nsis"],
+      "target": ["nsis", "zip"],
       "icon": "build/icon.ico",
-      "artifactName": "Driftcast-Receiver-Setup-${version}.${ext}"
+      "artifactName": "Driftcast-Windows-${version}.${ext}"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Driftcast Receiver",
+      "artifactName": "Driftcast-Setup-${version}.${ext}",
+      "shortcutName": "Driftcast",
       "include": "build/installer.nsh"
     }
   }

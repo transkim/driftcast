@@ -91,7 +91,7 @@ public class ReceiveActivity extends Activity implements SurfaceHolder.Callback,
         nameText = Ui.text(this, "", 34, Ui.TEXT, true);
         nameText.setGravity(Gravity.CENTER);
         idle.addView(nameText, Ui.lp(-2, -2, Ui.dp(this, 6)));
-        TextView how = Ui.text(this, "On your phone, open Driftcast, tap Cast my screen and pick this name.", 17, Ui.MUTED, false);
+        TextView how = Ui.text(this, "On your phone, open Driftcast, tap Cast my screen and pick this name. On a Windows PC, open Driftcast and choose Cast this PC.", 17, Ui.MUTED, false);
         how.setGravity(Gravity.CENTER);
         idle.addView(how, Ui.lp(-2, -2, Ui.dp(this, 14)));
         addrText = Ui.text(this, "", 14, Ui.MUTED, false);
@@ -290,7 +290,8 @@ public class ReceiveActivity extends Activity implements SurfaceHolder.Callback,
                 }
                 session = new Session(c, name);
             }
-            boolean ok = prefs.isTrusted(id) || ask(name, id);
+            boolean fromPc = "pc".equals(hello.optString("kind"));
+            boolean ok = prefs.isTrusted(id) || ask(name, id, fromPc);
             if (!ok || session == null || session.socket != c) {
                 Proto.writeLine(out, "{\"ok\":false,\"reason\":\"denied\"}");
                 c.close();
@@ -342,14 +343,14 @@ public class ReceiveActivity extends Activity implements SurfaceHolder.Callback,
     }
 
     /** Shows Allow / Always allow / Deny and waits for the answer. */
-    private boolean ask(String name, String id) throws InterruptedException {
+    private boolean ask(String name, String id, boolean fromPc) throws InterruptedException {
         CountDownLatch done = new CountDownLatch(1);
         AtomicInteger answer = new AtomicInteger(0);
         AlertDialog[] dlg = new AlertDialog[1];
         ui.post(() -> {
             dlg[0] = new AlertDialog.Builder(this)
                     .setTitle(name + " wants to cast")
-                    .setMessage("Show this phone's screen here?")
+                    .setMessage(fromPc ? "Show this computer's screen here?" : "Show this phone's screen here?")
                     .setPositiveButton("Allow", (d, w) -> { answer.set(1); done.countDown(); })
                     .setNeutralButton("Always allow", (d, w) -> { answer.set(2); done.countDown(); })
                     .setNegativeButton("Deny", (d, w) -> done.countDown())
